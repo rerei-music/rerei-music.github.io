@@ -1280,6 +1280,29 @@ footer{
 @media(max-width:600px){.line-feature{padding-bottom:24px;margin-top:-10px}.line-feature-card{display:block;padding:21px 18px}.line-feature p{font-size:12px}.line-feature-btn{width:100%;margin-top:18px;min-height:52px}}
 
 
+
+.luna-vote{margin:0 0 24px;padding:16px 17px;border:1px solid rgba(16,16,16,.14);background:#f8f5ef;color:#171717}
+.luna-vote-head{display:flex;justify-content:space-between;align-items:end;gap:12px}
+.luna-kicker{font:9px Arial,sans-serif;letter-spacing:.18em;color:#777;margin-bottom:5px}
+.luna-vote h3{font:20px Georgia,"Yu Mincho",serif;margin:0}
+.luna-week{font-size:10px;color:#777;white-space:nowrap}
+.luna-intro{font-size:11px;color:#666;margin:8px 0 12px}
+.luna-ranking{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 13px}
+.luna-rank-chip{font-size:10px;background:#ece7de;padding:5px 8px;border-radius:3px}
+.luna-rank-chip b{margin-right:4px}
+.luna-list-head{display:flex;justify-content:space-between;font-size:11px;font-weight:600;margin:10px 0 6px}
+.luna-search{box-sizing:border-box;width:100%;height:32px;padding:5px 9px;border:1px solid #d8d1c7;background:#fff;font-size:12px;margin-bottom:7px}
+.luna-song-list{max-height:330px;overflow:auto;border-top:1px solid #e4ded5;border-bottom:1px solid #e4ded5}
+.luna-song-row{min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #ebe6de;padding:3px 2px;font-size:12px}
+.luna-song-row:last-child{border-bottom:0}
+.luna-song-name{min-width:0;overflow-wrap:anywhere}
+.luna-song-vote{flex:0 0 auto;border:1px solid #aaa095;background:transparent;padding:4px 10px;font-size:10px;color:#333;min-width:48px}
+.luna-song-vote:disabled{opacity:.42}
+.luna-empty,.luna-vote-status{font-size:11px;color:#666;padding:9px 2px}
+.luna-vote-status{padding:9px 0 2px;color:#333}
+.luna-footnote{font-size:9px;color:#888;margin-top:7px;line-height:1.5}
+@media(max-width:560px){.luna-vote{padding:13px}.luna-vote h3{font-size:18px}.luna-song-list{max-height:300px}}
+
 </style>
   <link rel="canonical" href="https://rerei-music.github.io/">
 </head>
@@ -1455,6 +1478,21 @@ footer{
         <div id="voteStatus" class="vote-status">本日の残り投票数を確認しています...</div>
         <div id="voteMessage" class="vote-message"></div>
       </div>
+
+      <section class="luna-vote" id="lunaWeeklyVote" aria-labelledby="lunaVoteTitle">
+        <div class="luna-vote-head">
+          <div><div class="luna-kicker">LUNA / WEEKLY VOTE</div><h3 id="lunaVoteTitle">LUNAで聴きたい曲は？</h3></div>
+          <div class="luna-week" id="lunaWeekRange">今週の投票</div>
+        </div>
+        <p class="luna-intro">毎週月曜〜日曜開催。1日1票、1位の曲をLUNAで配信します。</p>
+        <div class="luna-ranking" id="lunaRanking"><span>ランキングを読み込んでいます...</span></div>
+        <div class="luna-list-head"><span>投票候補</span><span id="lunaCandidateCount"></span></div>
+        <input id="lunaSongSearch" class="luna-search" type="search" placeholder="曲名を検索" aria-label="LUNA投票候補を検索">
+        <div class="luna-song-list" id="lunaSongList"><div class="luna-empty">候補曲を読み込んでいます...</div></div>
+        <div class="luna-vote-status" id="lunaVoteStatus" aria-live="polite">投票状況を確認しています...</div>
+        <div class="luna-footnote">配信が決まった曲は候補から外れます。投票結果は週ごとに集計されます。</div>
+      </section>
+
       <div class="disco-top">
         <div>
           <h2 class="disco-title">Discography</h2>
@@ -1789,6 +1827,49 @@ async function voteApi(method="GET", body=null){
   const after=buildVoteState(await fetchVoteRows());
   return {...after,ok:true,message:"投票しました！",unlock_incremented:false};
 }
+
+
+const LUNA_RPC="https://hildnrcfxmwsxiidcybk.supabase.co/rest/v1/rpc/";
+function getLunaVoterId(){
+  let id=localStorage.getItem("luna_voter_id");
+  if(!id){id="luna_"+Array.from(crypto.getRandomValues(new Uint32Array(4))).map(n=>n.toString(36)).join("");localStorage.setItem("luna_voter_id",id)}
+  return id;
+}
+const LUNA_VOTER_ID=getLunaVoterId();
+let LUNA_STATE=null;
+async function lunaRpc(name,payload={}){
+  const res=await fetch(LUNA_RPC+name,{method:"POST",headers:{"apikey":VOTE_ANON_KEY,"Authorization":"Bearer "+VOTE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
+  if(!res.ok) throw new Error("LUNA投票の通信エラー（"+res.status+"）");
+  return await res.json();
+}
+function renderLunaVote(){
+  if(!LUNA_STATE)return;
+  const fmt=d=>{const x=new Date(d+"T00:00:00+09:00");return (x.getMonth()+1)+"/"+x.getDate()};
+  document.getElementById("lunaWeekRange").textContent=fmt(LUNA_STATE.week_start)+"〜"+fmt(LUNA_STATE.week_end);
+  const ranking=LUNA_STATE.ranking||[];
+  document.getElementById("lunaRanking").innerHTML=ranking.length?ranking.slice(0,3).map((x,i)=>`<span class="luna-rank-chip"><b>${["1位","2位","3位"][i]}</b>${escapeLuna(x.song_title)} ${x.votes}票</span>`).join(""):'<span class="luna-empty">今週の投票はまだありません</span>';
+  const candidates=LUNA_STATE.candidates||[];
+  document.getElementById("lunaCandidateCount").textContent=candidates.length+"曲";
+  const q=(document.getElementById("lunaSongSearch").value||"").trim().toLowerCase();
+  const filtered=candidates.filter(t=>t.toLowerCase().includes(q));
+  document.getElementById("lunaSongList").innerHTML=filtered.length?filtered.map(t=>`<div class="luna-song-row"><span class="luna-song-name">${escapeLuna(t)}</span><button class="luna-song-vote" type="button" data-luna-song="${escapeLuna(t)}" ${LUNA_STATE.has_voted_today?"disabled":""}>投票</button></div>`).join(""):'<div class="luna-empty">該当する曲がありません</div>';
+  document.getElementById("lunaVoteStatus").textContent=LUNA_STATE.has_voted_today?"今日は投票済みです。また明日投票できます。":"今日はあと1票投票できます。";
+  document.querySelectorAll("[data-luna-song]").forEach(btn=>btn.addEventListener("click",()=>castLunaVote(btn.dataset.lunaSong,btn)));
+}
+function escapeLuna(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadLunaVotes(){
+  try{LUNA_STATE=await lunaRpc("luna_vote_state",{p_voter_id:LUNA_VOTER_ID});renderLunaVote();}
+  catch(e){document.getElementById("lunaSongList").innerHTML='<div class="luna-empty">投票を読み込めませんでした。時間をおいて再度お試しください。</div>';document.getElementById("lunaVoteStatus").textContent=e.message;}
+}
+async function castLunaVote(title,btn){
+  if(!title||LUNA_STATE?.has_voted_today)return;
+  btn.disabled=true;
+  try{const result=await lunaRpc("luna_cast_vote",{p_song_title:title,p_voter_id:LUNA_VOTER_ID});
+    if(!result.ok){document.getElementById("lunaVoteStatus").textContent=result.message||"投票できませんでした。";await loadLunaVotes();return;}
+    document.getElementById("lunaVoteStatus").textContent="「"+title+"」に投票しました！";await loadLunaVotes();
+  }catch(e){document.getElementById("lunaVoteStatus").textContent=e.message;btn.disabled=false;}
+}
+document.getElementById("lunaSongSearch").addEventListener("input",()=>renderLunaVote());
 
 function renderUnlock(unlock, animate=false){
   if(!unlock) return;
@@ -2346,6 +2427,7 @@ if(unlockPlayBtn && unlockAudio){
 setupVoteTheme();
 render();
 loadVotes();
+loadLunaVotes();
 </script>
 
 <div id="voteFloating" class="vote-floating" aria-live="polite">
