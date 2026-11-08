@@ -149,8 +149,8 @@ img{display:block;max-width:100%}
   pointer-events:none;
 }
 
-}
-.hero-art::after{
+ }
+.hero-art::before{
   content:"";
   position:absolute;
   inset:0;
@@ -1282,6 +1282,7 @@ footer{
 
 /* Official LINE feature */
 .line-feature{padding:0 0 30px;margin-top:-18px;position:relative;z-index:2}
+.listen-line-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;letter-spacing:.12em}.listen-line-head span{color:#8a8177;font-size:10px;text-transform:uppercase}
 .line-feature-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 28px;background:#fffdf8;border:1px solid #c9dfcf;border-left:5px solid #06c755;box-shadow:0 12px 30px rgba(24,45,29,.08)}
 .line-feature-kicker{font-size:10px;letter-spacing:.2em;color:#368653;margin-bottom:8px}
 .line-feature h2{margin:0 0 8px;font-family:Georgia,"Yu Mincho",serif;font-size:clamp(23px,3vw,34px);font-weight:400;letter-spacing:-.03em}
@@ -1354,20 +1355,7 @@ footer{
   </div>
 </header>
 
-<section class="line-feature" aria-label="Re:黎公式LINE">
-  <div class="wrap">
-    <div class="line-feature-card">
-      <div>
-        <div class="line-feature-kicker">OFFICIAL LINE</div>
-        <h2>Re:黎 公式LINE</h2>
-        <p>新曲やリリース情報をお届け。<br>心に残る一曲を、あなたのもとへ。</p>
-      </div>
-      <a class="line-feature-btn" href="https://lin.ee/SrLA1iu" target="_blank" rel="noopener noreferrer" aria-label="Re:黎公式LINEを友だち追加">
-        <span class="line-feature-icon">L</span> LINEで友だち追加 ↗
-      </a>
-    </div>
-  </div>
-</section>
+
 
 
 <section id="pickup" class="section">
@@ -1422,6 +1410,22 @@ footer{
       <a class="social-link" href="https://www.instagram.com/rerei_music/" target="_blank" rel="noopener"><span class="social-name"><span class="social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="4.5" fill="none" stroke-width="1.7"/><circle cx="12" cy="12" r="3.5" fill="none" stroke-width="1.7"/><circle cx="17.2" cy="6.9" r="1" stroke="none"/></svg></span><span>Instagram</span></span><span>↗</span></a>
       <a class="social-link" href="https://youtube.com/@rerei_music" target="_blank" rel="noopener"><span class="social-name"><span class="social-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 8.1c-.2-1.1-1-1.9-2.1-2.1-1.9-.5-9.9-.5-11.8 0A2.8 2.8 0 0 0 4 8.1c-.5 2.4-.5 5.4 0 7.8.2 1.1 1 1.9 2.1 2.1 1.9.5 9.9.5 11.8 0a2.8 2.8 0 0 0 2.1-2.1c.5-2.4.5-5.4 0-7.8z" fill="none" stroke-width="1.5"/><path d="M10 9l5 3-5 3z" stroke="none"/></svg></span><span>YouTube</span></span><span>↗</span></a>
     </div>
+
+    <div class="listen-line-head"><strong>Official LINE</strong><span>Stay Connected</span></div>
+    <section class="line-feature" aria-label="Re:黎公式LINE">
+  <div class="wrap">
+    <div class="line-feature-card">
+      <div>
+        <div class="line-feature-kicker">OFFICIAL LINE</div>
+        <h2>Re:黎 公式LINE</h2>
+        <p>新曲やリリース情報をお届け。<br>心に残る一曲を、あなたのもとへ。</p>
+      </div>
+      <a class="line-feature-btn" href="https://lin.ee/SrLA1iu" target="_blank" rel="noopener noreferrer" aria-label="Re:黎公式LINEを友だち追加">
+        <span class="line-feature-icon">L</span> LINEで友だち追加 ↗
+      </a>
+    </div>
+  </div>
+</section>
   </div>
 </section>
 
@@ -1433,7 +1437,7 @@ footer{
       <div class="vote-overview">
         <div class="vote-overview-head">
           <h3>みんなのPICK</h3>
-          <div class="vote-rule">今月の投票 TOP5 ／ 1日3票まで</div>
+          <div class="vote-rule">今月の投票 TOP3 ／ 1日3票まで</div>
         </div>
         <div id="fanRanking" class="fan-ranking">
           <div class="fan-rank-item"><span class="fan-rank-no">NOW</span><span class="fan-rank-title">集計中...</span></div>
@@ -1505,9 +1509,9 @@ Re:黎の曲が、<br>
     <div class="support-shell">
       <h2>Support Re:黎</h2>
       <p class="support-copy">
-        いつもRe:黎の音楽を聴いていただき、ありがとうございます。<br>
-        もし「もう少し応援したい」と思ってくださる方がいれば、<br>
-        無理のない範囲で、そっと応援していただけたらうれしいです。
+        いつもRe:黎の音楽を聴いてくれて、ありがとうございます。<br>
+        これからも心に残る一曲を届けていけるよう、活動を続けていきます。<br>
+        もし応援したいと思っていただけたら、無理のない範囲で力を貸してもらえたら嬉しいです。
       </p>
       <a href="https://www.amazon.jp/hz/wishlist/ls/1EMJO5XJ333MA?ref_=wl_share" target="_blank" rel="noopener noreferrer">Amazon欲しいものリストを見る ↗</a>
       <p class="support-note">無理のない範囲で、気持ちだけでも十分うれしいです。</p>
@@ -2026,9 +2030,9 @@ function renderFanRanking(ranking=[]){
   if(!ranking.length){
     box.innerHTML='<div class="fan-rank-item"><span class="fan-rank-no">NEW</span><span class="fan-rank-title">まだ投票はありません</span><span class="fan-rank-votes">最初の1票をどうぞ</span></div>';
   }else{
-    box.innerHTML=ranking.map((x,i)=>`
+    box.innerHTML=ranking.slice(0,3).map((x,i)=>`
       <div class="fan-rank-item">
-        <span class="fan-rank-no">${String(i+1).padStart(2,"0")} / TOP5</span>
+        <span class="fan-rank-no">${String(i+1).padStart(2,"0")} / TOP3</span>
         <span class="fan-rank-title">${esc(x.song_title)} ${rankMoveBadge(x)}</span>
         <span class="fan-rank-votes">♥ ${x.votes}票</span>
       </div>
@@ -2220,7 +2224,7 @@ function render(q=""){
          data-hyperfollow="${x[1]}">
       <div class="thumb"><span class="thumb-mark">Re:黎</span></div>
       <div class="song-copy">
-        <div class="song-title">${esc(x[0])}${x[0]==="青になるまで"? '<span class="new-badge">NEW</span>' : ""}</div>
+        <div class="song-title">${esc(x[0])}</div>
         <div class="song-sub">
           ${SPOTIFY_ALBUMS[x[0]]?'<span class="spotify-pill">▶ 試聴</span>': '<a class="spotify-pill" href="'+x[1]+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">配信ページ</a>'}
           ${PICK_SONGS.has(x[0])?'<span class="pick-badge">★ PICK</span>':""}
