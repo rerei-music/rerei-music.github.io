@@ -1,0 +1,103 @@
+name: Re:Rei automatic catalog and Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Daily at 09:17 Japan time (GitHub may start a little later).
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check Apple Music catalog
+        if: github.event_name != 'push'
+        run: python3 sync_catalog.py
+      - name: Validate JavaScript and determine whether to publish
+        id: plan
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess, tempfile
+          source = Path('index.html').read_text(encoding='utf-8')
+          for script in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', source, re.S | re.I):
+              if script.strip():
+                  with tempfile.NamedTemporaryFile(suffix='.js', mode='w', encoding='utf-8') as test:
+                      test.write(script)
+                      test.flush()
+                      subprocess.run(['node', '--check', test.name], check=True)
+          PY
+          if [[ "$GITHUB_EVENT_NAME" != "schedule" ]] || ! git diff --quiet -- index.html; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+            echo 'Catalog unchanged; no deployment needed.'
+          fi
+      - name: Save confirmed catalog changes
+        if: steps.plan.outputs.publish == 'true'
+        run: |
+          if ! git diff --quiet -- index.html; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add index.html
+            git commit -m 'Auto-update confirmed Apple Music catalog'
+            git push origin HEAD:main
+          fi
+      - name: Assemble the existing static site
+        if: steps.plan.outputs.publish == 'true'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil, subprocess
+          site = Path('_site')
+          site.mkdir(exist_ok=True)
+          allowed = {'.html', '.css', '.js', '.json', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.ico', '.mp3', '.wav', '.woff', '.woff2', '.txt'}
+          for name in subprocess.check_output(['git','ls-files','-z']).decode().split('\0'):
+              if not name or name.startswith('.'):
+                  continue
+              p = Path(name)
+              if p.suffix.lower() in allowed and p.is_file() and not p.is_symlink():
+                  dest = site / p
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(p, dest)
+          assert (site/'index.html').is_file(), 'Missing site entry point'
+          PY
+      - name: Upload Pages artifact
+        if: steps.plan.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
