@@ -2644,5 +2644,37 @@ loadVotes();
   <span id="voteRewardText"></span>
 </div>
 
+<style id="latest-service-design">
+.latest-info{display:block!important;min-width:0}
+.latest-service-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.latest-service-list a,.latest-service-list span{display:flex;align-items:center;justify-content:center;min-width:0;min-height:38px;padding:5px 3px;text-align:center;border:1px solid #465268;border-radius:7px;background:#172131;color:#e5edf8;font-size:clamp(10px,1.1vw,12px);font-weight:600;line-height:1.2;text-decoration:none;box-sizing:border-box}
+.latest-service-list a:hover,.latest-service-list a:focus-visible{background:#26364e;border-color:#a3b4ca;color:#fff}
+.latest-service-list span{background:transparent;color:#8995a8;border-color:#2b3546;font-weight:400}
+@media(max-width:650px){.latest-service-list{grid-template-columns:minmax(0,1fr);gap:5px;margin-top:6px}.latest-service-list a,.latest-service-list span{min-height:30px;font-size:10px}}
+</style>
+<script>
+/* Keep service buttons when automatic catalog sync regenerates the newest cards. */
+(() => {
+ const amazonAlbums = {"Merry Love":"B0HY5ZF2TQ","ぎゅっと半分こ":"B0HY2X5WGR","会いたいよ":"B0HY37JMVG"};
+ document.querySelectorAll("#latest .latest-card").forEach(card => {
+  const info = card.querySelector(".latest-info");
+  const title = info?.querySelector("h3")?.textContent.trim();
+  const apple = info?.querySelector(".listen-cta");
+  if (!title || !apple) return;
+  const group = document.createElement("div");
+  group.className = "latest-service-list";
+  const spotifyId = typeof SPOTIFY_ALBUMS !== "undefined" && Object.hasOwn(SPOTIFY_ALBUMS,title) ? SPOTIFY_ALBUMS[title] : "";
+  const amazonId = Object.hasOwn(amazonAlbums,title) ? amazonAlbums[title] : "";
+  const services = [["Apple Music", apple.href], ["Spotify", spotifyId ? "https://open.spotify.com/album/"+spotifyId : ""], ["Amazon Music", amazonId ? "https://music.amazon.co.jp/albums/"+amazonId : ""]];
+  services.forEach(([name,url])=>{
+   const el=document.createElement(url?"a":"span");
+   el.textContent=url?name:name+" 確認中";
+   if(url){el.href=url;el.target="_blank";el.rel="noopener noreferrer";el.setAttribute("aria-label",title+"を"+name+"で聴く");}
+   group.appendChild(el);
+  });
+  apple.replaceWith(group);
+ });
+})();
+</script>
 </body>
 </html>
